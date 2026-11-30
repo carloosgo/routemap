@@ -173,7 +173,7 @@ export default function App({ auth }) {
   // y el resto del resumen a un círculo sobre el mapa.
   const settingsPanel = (
     <TripSettingsPanel
-      currency={trip.currency}
+      trip={trip} currency={trip.currency}
       setCurrency={setCurrency}
       locale={locale}
       setLocale={setLocale}

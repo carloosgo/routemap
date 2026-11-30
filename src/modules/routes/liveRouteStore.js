@@ -74,6 +74,11 @@ function savedRoute(key) {
   return readSavedRoutes().get(key) || null;
 }
 
+/** ¿Hay en el teléfono una ruta calculada para este par y modo? */
+export function hasSavedRoute(fromPlaceId, toPlaceId, mode) {
+  return readSavedRoutes().has(liveRouteKey(fromPlaceId, toPlaceId, mode));
+}
+
 function deviceOffline() {
   return globalThis.navigator?.onLine === false;
 }

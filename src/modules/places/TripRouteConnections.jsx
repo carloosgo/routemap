@@ -113,7 +113,7 @@ function transitDeparture(date, origin) {
   return transferDepartureTime(date, origin?.lon) || new Date().toISOString();
 }
 
-function calculateRoute(origin, destination, mode, date) {
+export function calculateRoute(origin, destination, mode, date) {
   return requestGooglePlaceRoute(
     origin,
     destination,
