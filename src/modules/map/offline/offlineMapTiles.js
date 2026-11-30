@@ -278,8 +278,23 @@ async function cachedArrayBuffer(cacheName, key) {
   }
 }
 
+const NETWORK_TIMEOUT_MS = 6000;
+
+/** fetch que se rinde a los 6 s (señal débil: la petición puede no terminar nunca). */
+function fetchWithTimeout(url, signal) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), NETWORK_TIMEOUT_MS);
+  const forward = () => controller.abort();
+  signal?.addEventListener?.('abort', forward);
+  return fetch(url, { signal: controller.signal, mode: 'cors', credentials: 'omit' })
+    .finally(() => {
+      clearTimeout(timer);
+      signal?.removeEventListener?.('abort', forward);
+    });
+}
+
 async function fetchAndStore(cacheName, key, url, signal) {
-  const response = await fetch(url, { signal, mode: 'cors', credentials: 'omit' });
+  const response = await fetchWithTimeout(url, signal);
   if (!response.ok) {
     // 204/404: tesela vacía (mar abierto, por ejemplo).
     if (response.status === 404 || response.status === 204) return new ArrayBuffer(0);
@@ -321,7 +336,7 @@ export async function loadTile(url, abortController) {
   try {
     return { data: await fetchAndStore(TILE_CACHE, key, tileUrl(tileUrlTemplate(), z, x, y), abortController?.signal) };
   } catch (error) {
-    if (error?.name === 'AbortError') throw error;
+    if (abortController?.signal?.aborted) throw error;
     // Sin red ni copia: zona en blanco, sin errores en pantalla.
     return { data: new ArrayBuffer(0) };
   }
@@ -341,7 +356,7 @@ export async function loadGlyphs(url, abortController) {
     const remote = GLYPHS_TEMPLATE.replace('{fontstack}', encodeURIComponent(font)).replace('{range}', range);
     return { data: await fetchAndStore(GLYPH_CACHE, key, remote, abortController?.signal) };
   } catch (error) {
-    if (error?.name === 'AbortError') throw error;
+    if (abortController?.signal?.aborted) throw error;
     return { data: new ArrayBuffer(0) };
   }
 }

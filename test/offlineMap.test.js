@@ -99,3 +99,13 @@ test('routes to prepare offline: chosen, located and not yet on the phone', () =
   const pending = missingOfflineRoutes(trip, (from, to, mode) => saved.has(`${from}>${to}:${mode}`));
   assert.deepEqual(pending.map(({ route }) => `${route.fromPlaceId}>${route.toPlaceId}`), ['b>c']);
 });
+
+test('network probe: any answer is online; an error or a hang is offline', async () => {
+  const { probeNetwork } = await import('../src/modules/map/useMapRenderer.js');
+  assert.equal(await probeNetwork(async () => ({ status: 404 })), true);
+  assert.equal(await probeNetwork(async () => { throw new TypeError('Load failed'); }), false);
+  const hanging = (url, { signal }) => new Promise((resolve, reject) => {
+    signal.addEventListener('abort', () => reject(new Error('aborted')));
+  });
+  assert.equal(await probeNetwork(hanging), false);
+});

@@ -229,11 +229,23 @@ export default function OfflineRouteMap({
     });
     map.touchZoomRotate?.disableRotation?.();
     mapRef.current = map;
-    map.on('load', () => {
+    // Lugares y trazos en cuanto el estilo está listo, sin esperar teselas:
+    // con la señal perdida a medias las peticiones se quedan colgadas y el
+    // evento `load` de MapLibre no llega nunca.
+    let layersAdded = false;
+    const addLayersOnce = () => {
+      if (layersAdded) return;
+      layersAdded = true;
       // Atribución: solo la «i» hasta que se toque.
       wrapRef.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
       addAtlasLayers(map);
       setReady(true);
+    };
+    // `style.load` llega al leer el estilo; `isStyleLoaded()` espera teselas.
+    map.on('style.load', addLayersOnce);
+    map.on('load', () => {
+      addLayersOnce();
+      wrapRef.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
     });
     let observer = null;
     if (typeof ResizeObserver !== 'undefined' && wrapRef.current) {
