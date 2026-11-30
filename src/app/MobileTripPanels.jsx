@@ -12,6 +12,7 @@ import { tripSummary } from '../modules/trips/tripSummaryModel.js';
 import { formatMoney } from '../shared/utils.js';
 import { BREAKDOWN_CATS, CURRENCIES, displayName, formatTripDateRange } from './TripSummaryHeader.jsx';
 import { OfflineMapSettings } from '../modules/map/offline/OfflineMapSettings.jsx';
+import { FlightAlertsSettings } from '../modules/flights/FlightAlertsSettings.jsx';
 import './MobileTripPanels.css';
 
 /**
@@ -63,6 +64,7 @@ export function TripSettingsPanel({ trip, currency, setCurrency, locale, setLoca
           </div>
         </div>
       ))}
+      <FlightAlertsSettings t={t} intlLocale={intlLocale} locale={locale} />
       <OfflineMapSettings trip={trip} t={t} intlLocale={intlLocale} />
     </section>
   );

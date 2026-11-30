@@ -64,4 +64,6 @@ export const QUOTAS = Object.freeze({
     windowMs: 60 * 60_000,
   },
   countryBoundary: { scope: 'country-boundary', maxRequests: 10, windowMs: 60_000 },
+  // Cada vuelo nuevo es una consulta de pago a FlightAware.
+  flightAlertsAdd: { scope: 'flight-alerts-add', maxRequests: 10, windowMs: 60 * 60_000 },
 });

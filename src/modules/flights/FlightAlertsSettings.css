@@ -1,0 +1,144 @@
+/* Configuración › Avisos de vuelo (mismo lenguaje que «Mapa sin conexión»). */
+.flight-alerts__hint {
+  margin: 0 0 10px;
+  color: #667085;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.flight-alerts__hint.is-warning {
+  color: #b42318;
+}
+
+.flight-alerts__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: #0b1f2c;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.flight-alerts__status svg {
+  color: var(--atlas-accent);
+}
+
+.flight-alerts__link {
+  margin-left: auto;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--atlas-accent);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.flight-alerts__enable {
+  display: inline-flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--atlas-accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.flight-alerts__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.flight-alerts__input {
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #e4e7ec;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0b1f2c;
+  font: inherit;
+  font-size: 16px; /* 16px evita el zoom automático de iOS */
+}
+
+.flight-alerts__add,
+.flight-alerts__remove {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.flight-alerts__add {
+  background: var(--atlas-accent);
+  color: #ffffff;
+}
+
+.flight-alerts__remove {
+  background: #f2f4f7;
+  color: #0b1f2c;
+}
+
+.flight-alerts__add:disabled,
+.flight-alerts__remove:disabled,
+.flight-alerts__enable:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.flight-alerts__row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 8px 10px 8px 14px;
+  border-bottom: 1px solid #eef0f2;
+  color: #0b1f2c;
+}
+
+.flight-alerts__row:last-child {
+  border-bottom: 0;
+}
+
+.flight-alerts__icon {
+  display: grid;
+  place-items: center;
+  color: var(--atlas-accent);
+}
+
+.flight-alerts__copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.flight-alerts__copy strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.flight-alerts__copy small {
+  color: #667085;
+  font-size: 12px;
+}
+
+.flight-alerts__row.is-cancelled small {
+  color: #b42318;
+}

@@ -26,3 +26,4 @@ export {
 } from './v4BackendExports.js';
 export { storageV4SyncTelemetry } from './v4SyncTelemetryFunction.js';
 export { storageV4ProviderOutageProbe } from './v4ProviderOutageProbeFunction.js';
+export { flightAlerts, flightAlertsPoll } from './flightAlertsFunctions.js';
