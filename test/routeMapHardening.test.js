@@ -53,7 +53,8 @@ test('Itinerario conserva curvas adaptativas, colores y trazado discontinuo sobr
   assert.match(google, /buildMapFeatureData\(\{[\s\S]*segments,[\s\S]*viewMode: 'segments'/);
   assert.match(google, /color: feature\.properties\?\.color \|\| '#111111'/);
   assert.match(google, /createCrispDashedRoutes\(\{ maps, map, routes \}\)/);
-  assert.match(google, /google-itinerary-city-marker/);
+  assert.match(google, /from '\.\/itineraryCityMarker\.js'/);
+  assert.match(await read('src/modules/map/itineraryCityMarker.js'), /google-itinerary-city-marker/);
 });
 
 test('todo el lienzo de mapa exige Google key + Map ID', async () => {

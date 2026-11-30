@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { IconArrowRight, IconCheck, IconX } from '@tabler/icons-react';
 import { RouteMap } from '../modules/map/RouteMap.jsx';
+import { useOfflineTripRoutes } from '../modules/routes/useOfflineTripRoutes.js';
 import { buildItineraryPdfModel } from '../modules/export/itineraryPdfModel.js';
 import { ItineraryDetailsModal } from '../modules/trips/ItineraryDetailsModal.jsx';
 import { buildItineraryStopSequence } from '../modules/trips/itineraryStopSequence.js';
@@ -47,6 +48,8 @@ export function AppMapPane({
   const stopSequence = buildItineraryStopSequence(trip.origin, trip.segments, colorForIndex);
   const planningDays = useMemo(() => tripPlanningDays(trip.segments), [trip.segments]);
   const pdfModel = useMemo(() => buildItineraryPdfModel(trip), [trip]);
+  // Rutas del viaje guardadas en el teléfono para verlas sin internet.
+  useOfflineTripRoutes(trip);
 
   const showPlanningMessage = (message, duration = 2600) => {
     setPlanningMessage(message);

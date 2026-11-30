@@ -13,16 +13,58 @@ function transferKey(from, to, date) {
   return `${from.lat},${from.lon}>${to.lat},${to.lon}@${date}`;
 }
 
+// Copia en el teléfono del último traslado calculado entre dos ciudades, para
+// verlo sin internet.
+const SAVED_TRANSFERS_KEY = 'atlas:transfers:v1';
+const SAVED_TRANSFERS_LIMIT = 60;
+
+function readSavedTransfers() {
+  try {
+    const parsed = JSON.parse(globalThis.localStorage?.getItem(SAVED_TRANSFERS_KEY) || '[]');
+    return new Map(Array.isArray(parsed) ? parsed.filter((entry) => Array.isArray(entry) && typeof entry[0] === 'string') : []);
+  } catch {
+    return new Map();
+  }
+}
+
+export function savedTransfer(key) {
+  return readSavedTransfers().get(key) || null;
+}
+
+function saveTransfer(key, value) {
+  const saved = readSavedTransfers();
+  saved.delete(key);
+  saved.set(key, value);
+  const entries = [...saved.entries()].slice(-SAVED_TRANSFERS_LIMIT);
+  try {
+    globalThis.localStorage?.setItem(SAVED_TRANSFERS_KEY, JSON.stringify(entries));
+  } catch {
+    // Sin espacio: se queda solo en memoria.
+  }
+}
+
 async function loadTransfer(from, to, date) {
   const key = transferKey(from, to, date);
   if (transferCache.has(key)) return transferCache.get(key);
+  const saved = savedTransfer(key);
+  if (saved && globalThis.navigator?.onLine === false) return saved;
   const pending = Promise.allSettled([
     requestGooglePlaceRoute(from, to, 'transit', { departureTime: transferDepartureTime(date, from.lon) }),
     requestSavedPlaceRoute(from, to, 'drive'),
-  ]).then(([transit, drive]) => ({
-    transit: transit.status === 'fulfilled' ? transit.value : null,
-    drive: drive.status === 'fulfilled' && drive.value.available !== false ? drive.value : null,
-  }));
+  ]).then(([transit, drive]) => {
+    const result = {
+      transit: transit.status === 'fulfilled' ? transit.value : null,
+      drive: drive.status === 'fulfilled' && drive.value.available !== false ? drive.value : null,
+    };
+    if (result.transit || result.drive) {
+      saveTransfer(key, result);
+      return result;
+    }
+    // Sin red o con el cálculo caído: el último traslado conocido.
+    if (saved) return saved;
+    transferCache.delete(key);
+    return result;
+  });
   transferCache.set(key, pending);
   pending.catch(() => transferCache.delete(key));
   return pending;

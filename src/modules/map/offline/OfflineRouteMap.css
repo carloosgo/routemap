@@ -1,0 +1,84 @@
+/* Mapa sin conexión (MapLibre). */
+.offline-map-wrap {
+  background: #f4f3ef;
+}
+
+.offline-map,
+.offline-map.maplibregl-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.offline-map .maplibregl-canvas:focus {
+  outline: none;
+}
+
+.offline-map-marker {
+  line-height: 0;
+}
+
+.offline-map-wrap .maplibregl-ctrl-bottom-right {
+  right: 4px;
+  bottom: 4px;
+}
+
+.offline-map-wrap .maplibregl-popup-content {
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+}
+
+.offline-map-layers__button {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+  cursor: pointer;
+}
+
+.offline-map-layers {
+  position: absolute;
+  top: 0;
+  right: 50px;
+  width: 244px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+}
+
+.offline-map-layers__title {
+  padding: 8px 10px 6px;
+  color: #667085;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.offline-map-layers__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: #0b1f2c;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.offline-map-layers__row input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  justify-self: end;
+  accent-color: #0b1f2c;
+}

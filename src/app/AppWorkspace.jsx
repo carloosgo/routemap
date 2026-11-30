@@ -26,7 +26,7 @@ const MAP_SECTIONS = new Set(['segments', 'places']);
 
 // Círculos sobre el mapa (app): se ocultan los que quedarían bajo la hoja
 // cuando esta sube, para que nunca queden encima de la lista.
-const MAP_CIRCLE_SELECTOR = '.account-capsule, .trip-info-capsule, .map-layers-capsule, .workspace__mobile .editor-module__workspace-anchor';
+const MAP_CIRCLE_SELECTOR = '.account-capsule, .trip-info-capsule, .map-layers-capsule, .map-locate-capsule, .workspace__mobile .editor-module__workspace-anchor';
 const UNDER_SHEET_ATTR = 'data-under-sheet';
 
 function currentMobileViewport() {

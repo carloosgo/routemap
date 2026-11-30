@@ -196,3 +196,99 @@
     text-align: right;
   }
 }
+
+/* Configuración › Mapa sin conexión. */
+.offline-map-settings__hint {
+  margin: 0 0 10px;
+  color: #667085;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.offline-map-settings .trip-settings__list + .offline-map-settings__hint {
+  margin-top: 10px;
+}
+
+.offline-map-settings__row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 8px 10px 8px 14px;
+  border-bottom: 1px solid #eef0f2;
+  color: #0b1f2c;
+}
+
+.offline-map-settings__row:last-child {
+  border-bottom: 0;
+}
+
+.offline-map-settings__state {
+  display: grid;
+  place-items: center;
+  color: var(--atlas-accent);
+}
+
+.offline-map-settings__copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.offline-map-settings__copy strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.offline-map-settings__copy small {
+  color: #667085;
+  font-size: 12px;
+}
+
+.offline-map-settings__row.is-error small {
+  color: #b42318;
+}
+
+.offline-map-settings__bar {
+  display: block;
+  height: 3px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #eef0f2;
+}
+
+.offline-map-settings__bar span {
+  display: block;
+  height: 100%;
+  background: var(--atlas-accent);
+  transition: width 200ms ease;
+}
+
+.offline-map-settings__button {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--atlas-accent);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.offline-map-settings__row.is-ready .offline-map-settings__button {
+  background: #f2f4f7;
+  color: #0b1f2c;
+}
+
+.offline-map-settings__button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}

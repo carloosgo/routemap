@@ -11,13 +11,14 @@ import {
 import { tripSummary } from '../modules/trips/tripSummaryModel.js';
 import { formatMoney } from '../shared/utils.js';
 import { BREAKDOWN_CATS, CURRENCIES, displayName, formatTripDateRange } from './TripSummaryHeader.jsx';
+import { OfflineMapSettings } from '../modules/map/offline/OfflineMapSettings.jsx';
 import './MobileTripPanels.css';
 
 /**
  * App (móvil): pestaña Configuración con Moneda e Idioma, que antes vivían en
  * la cabecera.
  */
-export function TripSettingsPanel({ currency, setCurrency, locale, setLocale, availableLocales, t, intlLocale }) {
+export function TripSettingsPanel({ trip, currency, setCurrency, locale, setLocale, availableLocales, t, intlLocale }) {
   const groups = [
     {
       key: 'currency',
@@ -62,6 +63,7 @@ export function TripSettingsPanel({ currency, setCurrency, locale, setLocale, av
           </div>
         </div>
       ))}
+      <OfflineMapSettings trip={trip} t={t} intlLocale={intlLocale} />
     </section>
   );
 }

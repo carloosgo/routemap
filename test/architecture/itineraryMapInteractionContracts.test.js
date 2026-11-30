@@ -8,7 +8,7 @@ const read = (path) => readFile(new URL(path, root), 'utf8');
 
 test('los numeros de marcadores pertenecen al dato y no al orden DOM de Google Maps', async () => {
   const [google, css] = await Promise.all([
-    read('src/modules/map/GooglePlacesMap.jsx'),
+    Promise.all([read('src/modules/map/GooglePlacesMap.jsx'), read('src/modules/map/itineraryCityMarker.js')]).then((parts) => parts.join('\n')),
     read('src/modules/map/GooglePlacesMap.css'),
   ]);
   assert.match(google, /const normalizedVisits = visits/);

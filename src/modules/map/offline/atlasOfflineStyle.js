@@ -1,0 +1,256 @@
+import { MAX_ZOOM, OFFLINE_MAP_ATTRIBUTION } from './offlineMapTiles.js';
+
+/**
+ * Estilo del mapa sin conexión (MapLibre, esquema OpenMapTiles). Claro y
+ * sobrio, como el mapa de Google de Atlas: los colores fuertes quedan para
+ * las rutas y los números del viaje.
+ */
+const C = Object.freeze({
+  land: '#f4f3ef',
+  water: '#c9e4ef',
+  waterLabel: '#4f8299',
+  park: '#e1ecd9',
+  wood: '#dbe7d2',
+  sand: '#efe9da',
+  residential: '#efede8',
+  building: '#e6e3dd',
+  buildingLine: '#dcd8d1',
+  roadCasing: '#dedbd4',
+  road: '#ffffff',
+  majorCasing: '#d2cec6',
+  major: '#fffdf8',
+  motorway: '#f6efe2',
+  rail: '#c5c8cd',
+  path: '#d4d0c8',
+  boundary: '#a8aeb8',
+  text: '#4b5563',
+  textStrong: '#0b1f2c',
+  halo: '#ffffff',
+});
+
+const NAME = ['coalesce', ['get', 'name:latin'], ['get', 'name_en'], ['get', 'name']];
+const REGULAR = ['Noto Sans Regular'];
+const BOLD = ['Noto Sans Bold'];
+
+const roadClass = (...classes) => ['match', ['get', 'class'], classes, true, false];
+
+function roadWidth(base, high) {
+  return ['interpolate', ['exponential', 1.5], ['zoom'], 5, base * 0.25, 10, base, 14, base * 3, 18, high];
+}
+
+export function atlasOfflineStyle() {
+  return {
+    version: 8,
+    name: 'Atlas sin conexión',
+    glyphs: 'atlas-glyphs://{fontstack}/{range}',
+    sources: {
+      openmaptiles: {
+        type: 'vector',
+        tiles: ['atlas-tiles://{z}/{x}/{y}'],
+        minzoom: 0,
+        maxzoom: MAX_ZOOM,
+        attribution: OFFLINE_MAP_ATTRIBUTION,
+      },
+    },
+    layers: [
+      { id: 'background', type: 'background', paint: { 'background-color': C.land } },
+      {
+        id: 'landuse-residential',
+        type: 'fill',
+        source: 'openmaptiles',
+        'source-layer': 'landuse',
+        filter: roadClass('residential', 'suburb', 'neighbourhood'),
+        paint: { 'fill-color': C.residential },
+      },
+      {
+        id: 'landcover-wood',
+        type: 'fill',
+        source: 'openmaptiles',
+        'source-layer': 'landcover',
+        filter: roadClass('wood', 'forest', 'grass', 'farmland'),
+        paint: { 'fill-color': C.wood, 'fill-opacity': 0.7 },
+      },
+      {
+        id: 'landcover-sand',
+        type: 'fill',
+        source: 'openmaptiles',
+        'source-layer': 'landcover',
+        filter: roadClass('sand', 'beach'),
+        paint: { 'fill-color': C.sand },
+      },
+      {
+        id: 'park',
+        type: 'fill',
+        source: 'openmaptiles',
+        'source-layer': 'park',
+        paint: { 'fill-color': C.park },
+      },
+      {
+        id: 'water',
+        type: 'fill',
+        source: 'openmaptiles',
+        'source-layer': 'water',
+        paint: { 'fill-color': C.water },
+      },
+      {
+        id: 'waterway',
+        type: 'line',
+        source: 'openmaptiles',
+        'source-layer': 'waterway',
+        paint: { 'line-color': C.water, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.6, 14, 2.4] },
+      },
+      {
+        id: 'building',
+        type: 'fill',
+        source: 'openmaptiles',
+        'source-layer': 'building',
+        minzoom: 14,
+        paint: { 'fill-color': C.building, 'fill-outline-color': C.buildingLine },
+      },
+      {
+        id: 'boundary-country',
+        type: 'line',
+        source: 'openmaptiles',
+        'source-layer': 'boundary',
+        filter: ['all', ['<=', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]],
+        paint: { 'line-color': C.boundary, 'line-width': 1, 'line-dasharray': [3, 2] },
+      },
+      {
+        id: 'road-path',
+        type: 'line',
+        source: 'openmaptiles',
+        'source-layer': 'transportation',
+        minzoom: 14,
+        filter: roadClass('path', 'pedestrian', 'track'),
+        paint: { 'line-color': C.path, 'line-width': 1, 'line-dasharray': [2, 1.5] },
+      },
+      {
+        id: 'road-minor-casing',
+        type: 'line',
+        source: 'openmaptiles',
+        'source-layer': 'transportation',
+        minzoom: 12,
+        filter: roadClass('minor', 'service', 'street', 'street_limited'),
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.roadCasing, 'line-width': roadWidth(1.2, 14) },
+      },
+      {
+        id: 'road-major-casing',
+        type: 'line',
+        source: 'openmaptiles',
+        'source-layer': 'transportation',
+        minzoom: 7,
+        filter: roadClass('motorway', 'trunk', 'primary', 'secondary', 'tertiary'),
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.majorCasing, 'line-width': roadWidth(2, 22) },
+      },
+      {
+        id: 'road-minor',
+        type: 'line',
+        source: 'openmaptiles',
+        'source-layer': 'transportation',
+        minzoom: 12,
+        filter: roadClass('minor', 'service', 'street', 'street_limited'),
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.road, 'line-width': roadWidth(0.8, 11) },
+      },
+      {
+        id: 'road-major',
+        type: 'line',
+        source: 'openmaptiles',
+        'source-layer': 'transportation',
+        minzoom: 5,
+        filter: roadClass('primary', 'secondary', 'tertiary'),
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.major, 'line-width': roadWidth(1.4, 18) },
+      },
+      {
+        id: 'road-motorway',
+        type: 'line',
+        source: 'openmaptiles',
+        'source-layer': 'transportation',
+        minzoom: 4,
+        filter: roadClass('motorway', 'trunk'),
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.motorway, 'line-width': roadWidth(1.6, 20) },
+      },
+      {
+        id: 'rail',
+        type: 'line',
+        source: 'openmaptiles',
+        'source-layer': 'transportation',
+        minzoom: 9,
+        filter: roadClass('rail', 'transit'),
+        paint: { 'line-color': C.rail, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.6, 16, 2] },
+      },
+      {
+        id: 'water-name',
+        type: 'symbol',
+        source: 'openmaptiles',
+        'source-layer': 'water_name',
+        layout: { 'text-field': NAME, 'text-font': REGULAR, 'text-size': 11, 'symbol-placement': 'point' },
+        paint: { 'text-color': C.waterLabel, 'text-halo-color': C.halo, 'text-halo-width': 1 },
+      },
+      {
+        id: 'road-name',
+        type: 'symbol',
+        source: 'openmaptiles',
+        'source-layer': 'transportation_name',
+        minzoom: 13,
+        layout: {
+          'text-field': NAME,
+          'text-font': REGULAR,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 13, 10, 17, 12.5],
+          'symbol-placement': 'line',
+          'text-max-angle': 30,
+        },
+        paint: { 'text-color': C.text, 'text-halo-color': C.halo, 'text-halo-width': 1.4 },
+      },
+      {
+        id: 'poi-transit',
+        type: 'symbol',
+        source: 'openmaptiles',
+        'source-layer': 'poi',
+        minzoom: 14,
+        filter: roadClass('railway', 'bus', 'rail'),
+        layout: { 'text-field': NAME, 'text-font': REGULAR, 'text-size': 10.5, 'text-max-width': 8 },
+        paint: { 'text-color': '#23647a', 'text-halo-color': C.halo, 'text-halo-width': 1.2 },
+      },
+      {
+        id: 'place-minor',
+        type: 'symbol',
+        source: 'openmaptiles',
+        'source-layer': 'place',
+        minzoom: 11,
+        filter: roadClass('suburb', 'neighbourhood', 'quarter', 'village', 'hamlet'),
+        layout: { 'text-field': NAME, 'text-font': REGULAR, 'text-size': 11.5, 'text-max-width': 8 },
+        paint: { 'text-color': C.text, 'text-halo-color': C.halo, 'text-halo-width': 1.4 },
+      },
+      {
+        id: 'place-city',
+        type: 'symbol',
+        source: 'openmaptiles',
+        'source-layer': 'place',
+        minzoom: 4,
+        filter: roadClass('city', 'town'),
+        layout: {
+          'text-field': NAME,
+          'text-font': BOLD,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 4, 11, 10, 15],
+          'text-max-width': 8,
+        },
+        paint: { 'text-color': C.textStrong, 'text-halo-color': C.halo, 'text-halo-width': 1.6 },
+      },
+      {
+        id: 'place-country',
+        type: 'symbol',
+        source: 'openmaptiles',
+        'source-layer': 'place',
+        maxzoom: 7,
+        filter: ['==', ['get', 'class'], 'country'],
+        layout: { 'text-field': NAME, 'text-font': BOLD, 'text-size': 12, 'text-transform': 'uppercase', 'text-letter-spacing': 0.08 },
+        paint: { 'text-color': '#667085', 'text-halo-color': C.halo, 'text-halo-width': 1.4 },
+      },
+    ],
+  };
+}

@@ -21,14 +21,21 @@ test('el flujo activo de mapas usa Google y ya no monta MapLibre u Overture', as
   assert.doesNotMatch(googleMap, /maplibregl|pmtiles|Overture|createGeoapifyStyleUrl/);
 });
 
-test('el renderer legacy MapLibre/PMTiles fue retirado del árbol y de dependencias activas', async () => {
+test('el renderer legacy MapLibre/PMTiles fue retirado; MapLibre solo vuelve como mapa sin conexión', async () => {
   const packageJson = JSON.parse(await read('package.json'));
   const packageLock = await read('package-lock.json');
   const configSource = await read('src/config.js');
+  const routeMap = await read('src/modules/map/RouteMap.jsx');
+  const googleMap = await read('src/modules/map/GooglePlacesMap.jsx');
 
-  assert.equal(packageJson.dependencies?.['maplibre-gl'], undefined);
+  // Nov 2026: MapLibre regresa SOLO como respaldo sin internet (teselas
+  // OpenFreeMap guardadas en el teléfono), cargado aparte desde map/offline/.
+  assert.match(packageJson.dependencies?.['maplibre-gl'] || '', /^\d+\.\d+\.\d+$/);
   assert.equal(packageJson.dependencies?.pmtiles, undefined);
-  assert.doesNotMatch(packageLock, /maplibre-gl|pmtiles/i);
+  assert.doesNotMatch(packageLock, /pmtiles/i);
+  assert.match(routeMap, /lazy\(\(\) => import\('\.\/offline\/OfflineRouteMap\.jsx'\)\)/);
+  assert.doesNotMatch(routeMap, /from 'maplibre-gl'/);
+  assert.doesNotMatch(googleMap, /maplibre/);
   assert.doesNotMatch(
     configSource,
     /VITE_GEOAPIFY_MAPS_API_KEY|VITE_GEOAPIFY_MAP_STYLE|VITE_COUNTRY_BOUNDARIES_PMTILES_URL/

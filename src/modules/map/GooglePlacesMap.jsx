@@ -12,6 +12,7 @@ import {
   loadGoogleCountryPlaceIds,
 } from './googleCountryBoundariesClient.js';
 import { loadGoogleMaps } from './googleMapsLoader.js';
+import { itineraryCityContent, updateItineraryCityContent } from './itineraryCityMarker.js';
 import { itineraryLandmarksFromFeatures } from './itineraryLandmarkCatalog.js';
 import { markerElement, savedPlacePopup } from './placeMapDom.js';
 import { buildMapFeatureData, cityKey } from './routeMapModel.js';
@@ -30,6 +31,13 @@ import { useLiveRoutesVersion, withLiveGeometry } from '../routes/liveRouteStore
 import { ensureTransitStops, transitStopOffsets, useTransitStopsVersion } from '../routes/transitStops.js';
 import { usePlaceSearch } from './usePlaceSearch.js';
 import { createWebglLandmarkOverlay } from './webglLandmarkOverlay.js';
+import { UserLocationButton } from './UserLocationButton.jsx';
+import {
+  metersPerPixel,
+  updateUserLocationElement,
+  useUserLocation,
+  userLocationElement,
+} from './userLocation.js';
 
 // Misma frontera que el shell móvil (MobileAppShell.css / AppWorkspace).
 const APP_MEDIA_QUERY = '(max-width: 720px)';
@@ -69,70 +77,6 @@ const controlButtonStyle = (active = false) => ({
 
 function placeLabel(place, t) {
   return place.name || place.userLabel || t('place');
-}
-
-function itineraryFlag(kind) {
-  const flag = document.createElement('span');
-  flag.className = `google-itinerary-city-marker__flag google-itinerary-city-marker__flag--${kind}`;
-  flag.setAttribute('aria-hidden', 'true');
-  return flag;
-}
-
-function updateItineraryCityContent(marker, city, color, t, {
-  origin = false,
-  visits = [],
-  finish = false,
-} = {}) {
-  marker.className = 'google-itinerary-city-marker'
-    + (origin ? ' is-origin' : '')
-    + (finish ? ' is-finish' : '')
-    + (visits.length > 1 ? ' has-repeated-visits' : '');
-  if (color) marker.style.setProperty('--itinerary-city-color', color);
-  else marker.style.removeProperty('--itinerary-city-color');
-  marker.setAttribute('role', 'img');
-  const cityName = city.name || city.displayName || t('city');
-  const normalizedVisits = visits
-    .map((visit) => ({
-      sequence: Number(visit?.sequence) || null,
-      color: visit?.color || color || null,
-    }))
-    .filter((visit) => visit.sequence != null);
-  const numbers = normalizedVisits.map((visit) => visit.sequence);
-
-  if (origin && numbers.length) {
-    marker.setAttribute(
-      'aria-label',
-      `${t('origin')}: ${cityName} · ${numbers.join(', ')}. ${cityName}`
-    );
-  } else if (origin) {
-    marker.setAttribute('aria-label', `${t('origin')}: ${cityName}`);
-  } else if (numbers.length) {
-    marker.setAttribute('aria-label', `${numbers.join(', ')}. ${cityName}`);
-  } else {
-    marker.setAttribute('aria-label', cityName);
-  }
-
-  marker.replaceChildren();
-  if (origin) marker.append(itineraryFlag('origin'));
-
-  normalizedVisits.forEach((visit) => {
-    const dot = document.createElement('span');
-    dot.className = 'google-itinerary-city-marker__dot';
-    dot.style.setProperty(
-      '--itinerary-visit-color',
-      visit.color || color || '#111111'
-    );
-    dot.textContent = String(visit.sequence);
-    marker.append(dot);
-  });
-
-  if (finish) marker.append(itineraryFlag('finish'));
-}
-
-function itineraryCityContent(city, color, t, options = {}) {
-  const marker = document.createElement('div');
-  updateItineraryCityContent(marker, city, color, t, options);
-  return marker;
 }
 
 function clearAdvancedMarkers(markersRef) {
@@ -224,8 +168,13 @@ export function GooglePlacesMap({
   focusDay = null,
   selectedPlaceId = '',
   onSelectPlace,
+  onLoadResult,
 }) {
   const { t, intlLocale } = useTranslation();
+  const userLocation = useUserLocation();
+  const userLocationMarkerRef = useRef(null);
+  const onLoadResultRef = useRef(onLoadResult);
+  onLoadResultRef.current = onLoadResult;
   const liveRoutesVersion = useLiveRoutesVersion();
   const transitStopsVersion = useTransitStopsVersion();
   const wrapRef = useRef(null);
@@ -423,11 +372,13 @@ export function GooglePlacesMap({
         globalThis.addEventListener?.('resize', resizeHandler);
         requestAnimationFrame(resizeHandler);
         setReady(true);
+        onLoadResultRef.current?.(true);
       })
       .catch((error) => {
         if (!disposed) {
           console.error('[Google Maps] failed to load', error);
           setLoadErrorKey('googleMapLoadError');
+          onLoadResultRef.current?.(false);
         }
       });
 
@@ -442,6 +393,8 @@ export function GooglePlacesMap({
       clearAdvancedMarkers(resultPlaceMarkersRef);
       clearItineraryMarkers(itineraryMarkersByKeyRef);
       clearPolylines(savedRouteLinesRef);
+      if (userLocationMarkerRef.current) userLocationMarkerRef.current.marker.map = null;
+      userLocationMarkerRef.current = null;
       itineraryRoutesOverlayRef.current?.dispose();
       itineraryRoutesOverlayRef.current = null;
       itineraryLandmarkOverlayRef.current?.dispose();
@@ -976,6 +929,43 @@ export function GooglePlacesMap({
     };
   }, [dayIndex, focusedPlaceIds, liveRoutesVersion, locatedPlaces, placesActive, ready, routeConnections, transitStopsVersion]);
 
+  // Punto azul de «Mi ubicación» con el cono de orientación.
+  useEffect(() => {
+    const map = mapRef.current;
+    const AdvancedMarkerElement = map?.__AdvancedMarkerElement;
+    const position = userLocation.position;
+    if (!map || !ready || !AdvancedMarkerElement) return undefined;
+    if (!position) {
+      if (userLocationMarkerRef.current) userLocationMarkerRef.current.marker.map = null;
+      userLocationMarkerRef.current = null;
+      return undefined;
+    }
+    let current = userLocationMarkerRef.current;
+    if (!current) {
+      const content = userLocationElement();
+      const marker = new AdvancedMarkerElement({ map, position: { lat: position.lat, lng: position.lng }, content, zIndex: 1000 });
+      current = { marker, content };
+      userLocationMarkerRef.current = current;
+    } else {
+      current.marker.position = { lat: position.lat, lng: position.lng };
+      current.marker.map = map;
+    }
+    const refresh = () => updateUserLocationElement(current.content, {
+      heading: userLocation.heading,
+      accuracyPx: position.accuracy / metersPerPixel(position.lat, map.getZoom?.() || 0, 256),
+    });
+    refresh();
+    const zoomListener = map.addListener?.('zoom_changed', refresh);
+    return () => zoomListener?.remove?.();
+  }, [ready, userLocation.heading, userLocation.position]);
+
+  const centerOnUser = (position) => {
+    const map = mapRef.current;
+    if (!map || !position) return;
+    map.panTo({ lat: position.lat, lng: position.lng });
+    if ((map.getZoom?.() || 0) < 15) map.setZoom(16);
+  };
+
   useEffect(() => {
     const map = mapRef.current;
     const maps = globalThis.google?.maps;
@@ -1022,6 +1012,7 @@ export function GooglePlacesMap({
       )}
       {/* «Capas» vive en la columna de círculos (Cuenta, Guardar, ⋯), justo
           debajo de ⋯; MapCapsules.css fija su posición. */}
+      {ready && <UserLocationButton onCenter={centerOnUser} placesView={placesActive} t={t} />}
       {placesActive && ready && (
         <div className="map-layers-capsule" data-map-layers>
           {layersOpen && (

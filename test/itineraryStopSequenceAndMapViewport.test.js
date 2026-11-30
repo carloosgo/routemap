@@ -168,7 +168,8 @@ test('UI consumes canonical numbering while repeated visits and finish assets re
   const segmentHeader = await read('src/modules/trips/SegmentHeader.jsx');
   const cardCss = await read('src/modules/trips/ItineraryCardLayoutFix.css');
   const headerType = await read('src/app/TripSummaryHeaderTypography.css');
-  const googleMap = await read('src/modules/map/GooglePlacesMap.jsx');
+  // El marcador de ciudad vive en itineraryCityMarker.js (lo comparte el mapa sin conexión).
+  const googleMap = (await read('src/modules/map/GooglePlacesMap.jsx')) + (await read('src/modules/map/itineraryCityMarker.js'));
   const markerCss = await read('src/modules/map/ItineraryNumberMarkers.css');
   const routeMap = await read('src/modules/map/RouteMap.jsx');
 
