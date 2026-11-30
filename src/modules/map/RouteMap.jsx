@@ -1,13 +1,13 @@
 import { Suspense, lazy, useMemo } from 'react';
 import { GooglePlacesMap } from './GooglePlacesMap.jsx';
 import { itineraryMapProjectionSignature } from './itineraryMapProjection.js';
+import { MapErrorBoundary } from './MapErrorBoundary.jsx';
 import { useMapRenderer } from './useMapRenderer.js';
 import './RouteMap.css';
 import './GooglePlacesMap.css';
 import './ItineraryNumberMarkers.css';
 
-// Se carga solo cuando hace falta; el service worker lo guarda con la app.
-const OfflineRouteMap = lazy(() => import('./offline/OfflineRouteMap.jsx'));
+const OfflineRouteMap = lazy(() => import('./offline/OfflineRouteMap.jsx')); // aparte; el SW lo guarda
 
 export function RouteMap({
   origin,
@@ -31,13 +31,14 @@ export function RouteMap({
   );
 
   // Sin internet: el mapa abierto guardado en el teléfono (ver useMapRenderer).
+  const blank = <div className="geo-map-wrap offline-map-wrap" />;
   if (renderer === 'offline') {
     return (
-      <Suspense fallback={<div className="geo-map-wrap offline-map-wrap" />}>
+      <MapErrorBoundary fallback={blank}><Suspense fallback={blank}>
         <OfflineRouteMap segments={mapSegments} places={places} routeConnections={routeConnections}
           viewMode={viewMode} planningSegments={segments} focusDay={focusDay}
           selectedPlaceId={selectedPlaceId} onSelectPlace={onSelectPlace} />
-      </Suspense>
+      </Suspense></MapErrorBoundary>
     );
   }
 
